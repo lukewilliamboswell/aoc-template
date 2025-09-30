@@ -10,7 +10,7 @@ You can find my solutions to previous years at [lukewilliamboswell/aoc](https://
 
 To get started, make sure you have [installed roc](https://www.roc-lang.org/install).
 
-This package provides a helper function `AoC.solve` that reads the problem input from STDIN, and runs your provided solutions for part 1 and part 2, and then prints the results with some helpful timing information.
+This package provides a helper function `AoC.solve!` that reads the problem input from STDIN, and runs your provided solutions for part 1 and part 2, and then prints the results with some helpful timing information.
 
 ```sh
 $ roc 2020/01.roc < input/2020_01.txt
@@ -35,65 +35,72 @@ SOLVING PART 2: 209ms
 A starter solution:
 
 ```roc
-app [main] {
-    pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.17.0/lZFLstMUCUvd5bjnnpYromZJXkQUrdhbva4xdBInicE.tar.br",
-    aoc: "https://github.com/lukewilliamboswell/aoc-template/releases/download/0.2.0/tlS1ZkwSKSB87_3poSOXcwHyySe0WxWOWQbPmp7rxBw.tar.br",
+app [main!] {
+    pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.20.0/X73hGh05nNTkDHU06FHC0YfFaQB1pimX7gncRcao5mU.tar.br",
+    aoc: "../package/main.roc",
 }
 
 import pf.Stdin
 import pf.Stdout
 import pf.Utc
 import aoc.AoC {
-    stdin: Stdin.readToEnd,
-    stdout: Stdout.write,
-    time: \{} -> Utc.now {} |> Task.map Utc.toMillisSinceEpoch,
+    stdin!: Stdin.read_to_end!,
+    stdout!: Stdout.write!,
+    time!: |{}| Utc.now!({}) |> Utc.to_millis_since_epoch,
 }
 
-main =
-    AoC.solve {
-        year: 2020,
-        day: 1,
-        title: "Report Repair",
-        part1,
-        part2,
-    }
+main! = |_|
+    AoC.solve!(
+        {
+            year: 2020,
+            day: 1,
+            title: "Report Repair",
+            part1,
+            part2,
+        },
+    )
 
 ## Implement your part1 and part2 solutions here
 part1 : Str -> Result Str _
-part1 = \_ -> Err TODO
+part1 = |_| Err TODO
 
 part2 : Str -> Result Str _
-part2 = \_ -> Err TODO
+part2 = |_| Err TODO
 ```
 
 Example implementation:
 ```roc
-part1 : Str -> Result Str Str
-part1 = \input ->
-    numbers = parseNumbers input
+part1 : Str -> Result Str [NoValidPairs(Str)]
+part1 = |input|
+    numbers = parse_numbers(input)
 
     combined =
-        List.joinMap numbers \x ->
-            List.map numbers \y ->
+        List.join_map(numbers, |x|
+            List.map(numbers, |y|
                 { x, y, sum: x + y, mul: x * y }
+            )
+        )
 
-    when List.keepIf combined \c -> c.sum == 2020 is
-        [first, ..] -> Ok "$(Num.toStr first.x) * $(Num.toStr first.y) = $(Num.toStr first.mul)"
-        _ -> Err "expected at least one pair to have sum of 2020"
+    when List.keep_if(combined, |c| c.sum == 2020) is
+        [first, ..] -> Ok("${Num.to_str(first.x)} * ${Num.to_str(first.y)} = ${Num.to_str(first.mul)}")
+        _ -> Err(NoValidPairs("expected at least one pair to have sum of 2020"))
 
-part2 : Str -> Result Str Str
-part2 = \input ->
-    numbers = parseNumbers input
+part2 : Str -> Result Str [NoValidPairs(Str)]
+part2 = |input|
+    numbers = parse_numbers(input)
 
     combined =
-        List.joinMap numbers \x ->
-            List.joinMap numbers \y ->
-                List.map numbers \z ->
+        List.join_map(numbers, |x|
+            List.join_map(numbers, |y|
+                List.map(numbers, |z|
                     { x, y, z, sum: x + y + z, mul: x * y * z }
+                )
+            )
+        )
 
-    when List.keepIf combined \c -> c.sum == 2020 is
-        [first, ..] -> Ok "$(Num.toStr first.x) * $(Num.toStr first.y) * $(Num.toStr first.z) = $(Num.toStr first.mul)"
-        _ -> Err "expected at least one triple to have sum of 2020"
+    when List.keep_if(combined, |c| c.sum == 2020) is
+        [first, ..] -> Ok("${Num.to_str(first.x)} * ${Num.to_str(first.y)} * ${Num.to_str(first.z)} = ${Num.to_str(first.mul)}")
+        _ -> Err(NoValidPairs("expected at least one triple to have sum of 2020"))
 
-parseNumbers = \input -> input |> Str.splitOn "\n" |> List.keepOks Str.toU64
+parse_numbers = |input| input |> Str.split_on("\n") |> List.keep_oks(Str.to_u64)
 ```
